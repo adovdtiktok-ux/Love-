@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Люблю тебя, моя принцесса ❤️</title>
+<style>
+  body { margin:0; overflow:hidden; background:black; }
+  canvas { display:block; }
+  #message {
+    position:absolute;
+    top:5%;
+    width:100%;
+    text-align:center;
+    font-family:monospace;
+    font-size:28px;
+    color:#ff3399;
+    pointer-events:none;
+  }
+</style>
+</head>
+<body>
+<div id="message">Люблю тебя, моя принцесса</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.153.0/build/three.min.js"></script>
+<script>
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.z = 50;
+
+let renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// ===== Частицы сердца =====
+const particleCount = 4000; // можно увеличить для еще более детализированного сердца
+let geometry = new THREE.BufferGeometry();
+let positions = [];
+let sizes = [];
+for (let i=0;i<particleCount;i++){
+  let t = Math.random() * Math.PI * 2;
+  let s = Math.random();
+  // формула сердца
+  let x = 16*Math.pow(Math.sin(t),3);
+  let y = -(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+  // случайная глубина и разброс
+  let z = (Math.random()-0.5)*6;
+  positions.push(x*1.5+s*0.5, y*1.5+s*0.5, z);
+  sizes.push(0.5 + Math.random()*0.5);
+}
+
+geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+geometry.setAttribute('size', new THREE.Float32BufferAttribute(sizes,1));
+
+let material = new THREE.PointsMaterial({color:0xff0000, size:0.6, sizeAttenuation:true});
+let heart = new THREE.Points(geometry, material);
+scene.add(heart);
+
+// ===== Анимация =====
+let clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  let time = clock.getElapsedTime();
+
+  // Пульсация сердца
+  let scale = 1 + 0.15*Math.sin(time*2);
+  heart.scale.set(scale, scale, scale);
+
+  // Легкое вращение и “закручивание”
+  heart.rotation.y = time*0.3;
+  heart.rotation.x = Math.sin(time*0.5)*0.2;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+// ===== Подгон под экран =====
+window.addEventListener('resize', ()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
